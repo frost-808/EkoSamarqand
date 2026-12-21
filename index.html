@@ -1,0 +1,895 @@
+<!doctype html>
+<html lang="uz">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>EkoSamarqand — Ekologik xabardorlik va amaliy qadamlar</title>
+    <meta
+      name="description"
+      content="Samarqand yoshlari va aholisi uchun suvni tejash, plastikni kamaytirish, havo sifati va yashil hududlar bo'yicha interaktiv qo'llanma."
+    />
+    <meta property="og:title" content="EkoSamarqand — Ekologik xabardorlik va amaliy qadamlar" />
+    <meta
+      property="og:description"
+      content="Samarqand yoshlari va aholisi uchun suvni tejash, plastikni kamaytirish, havo sifati va yashil hududlar bo'yicha interaktiv qo'llanma."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#1F4D3A" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700&family=Lora:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      crossorigin=""
+    />
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <a href="#main-content" class="skip-link" data-i18n="skipLink">Asosiy kontentga o'tish</a>
+
+    <!-- Top Navigation Bar (Strict 3-zone contract) -->
+    <header class="site-header" id="site-header">
+      <div class="container header-inner">
+        <a href="#top" class="brand-wordmark" aria-label="EkoSamarqand">EkoSamarqand</a>
+
+        <nav class="main-nav" aria-label="Asosiy navigatsiya">
+          <a href="#muammolar" class="nav-link" data-i18n="navIssues">Muammolar</a>
+          <a href="#eko-xarita" class="nav-link" data-i18n="navMap">Xarita</a>
+          <a href="#kalkulyator" class="nav-link" data-i18n="navCalc">Kalkulyator</a>
+          <a href="#challenge" class="nav-link" data-i18n="navChallenge">Challenge</a>
+          <a href="#sinov-va-ishtirok" class="nav-link" data-i18n="navQuiz">Ishtirok</a>
+        </nav>
+
+        <div class="header-actions">
+          <div class="lang-switcher" id="lang-switcher" role="group" aria-label="Til tanlash">
+            <button type="button" class="lang-option is-active" data-lang="uz" aria-pressed="true">UZ</button>
+            <span class="lang-divider" aria-hidden="true">|</span>
+            <button type="button" class="lang-option" data-lang="en" aria-pressed="false">EN</button>
+            <span class="lang-divider" aria-hidden="true">|</span>
+            <button type="button" class="lang-option" data-lang="ru" aria-pressed="false">RU</button>
+          </div>
+          <button
+            type="button"
+            id="menu-toggle"
+            class="menu-btn"
+            aria-expanded="false"
+            aria-controls="mobile-nav"
+            aria-label="Menyuni ochish"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="4" y1="7" x2="20" y2="7"></line>
+              <line x1="4" y1="12" x2="20" y2="12"></line>
+              <line x1="4" y1="17" x2="20" y2="17"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Navigation Drawer -->
+      <nav id="mobile-nav" class="mobile-nav" aria-label="Mobil navigatsiya" hidden>
+        <div class="container mobile-nav-inner">
+          <a href="#muammolar" class="mobile-nav-link" data-i18n="navIssues">Muammolar</a>
+          <a href="#yechimlar" class="mobile-nav-link" data-i18n="navHabits">Amaliy yechimlar</a>
+          <a href="#eko-xarita" class="mobile-nav-link" data-i18n="navMapFull">Eko-Xarita</a>
+          <a href="#kalkulyator" class="mobile-nav-link" data-i18n="navCalcFull">Eko-Kalkulyator</a>
+          <a href="#afsona-haqiqat" class="mobile-nav-link" data-i18n="navMyths">Afsona yoki Haqiqat?</a>
+          <a href="#challenge" class="mobile-nav-link" data-i18n="navChallengeFull">Haftalik Challenge</a>
+          <a href="#statistika" class="mobile-nav-link" data-i18n="navStats">Statistika</a>
+          <a href="#sinov-va-ishtirok" class="mobile-nav-link" data-i18n="navQuiz">Sinov</a>
+          <a href="#eko-vada" class="mobile-nav-link" data-i18n="navPledge">Eko-va'da</a>
+          <a href="#biz-haqimizda" class="mobile-nav-link" data-i18n="navAbout">Biz haqimizda</a>
+        </div>
+      </nav>
+    </header>
+
+    <main id="main-content">
+      <!-- Hero Section -->
+      <section class="hero" id="top">
+        <div class="container hero-layout">
+          <div class="hero-copy">
+            <p class="eyebrow-text" data-i18n="heroEyebrow">
+              Samarqand · Ekologik tashabbus · 2026/2027
+            </p>
+            <h1 class="hero-title" data-i18n="heroTitle">
+              Yashil Samarqand bugungi ongli qadamlarimizdan boshlanadi.
+            </h1>
+            <p class="hero-lead" data-i18n="heroLead">
+              Zarafshon suvi, shahar havosi, plastik chiqindilarni kamaytirish va qadimiy chinorlar soyasini asrash — har bir mahalla, oila va yoshning qo'lida.
+            </p>
+            <div class="hero-actions">
+              <a href="#yechimlar" class="btn btn-primary" data-i18n="heroPrimaryCta">
+                Kundalik odatlarni boshlash
+              </a>
+              <a href="#muammolar" class="btn btn-text" data-i18n="heroSecondaryCta">
+                Muammolar bilan tanishish
+              </a>
+            </div>
+          </div>
+
+          <div class="hero-media-frame">
+            <div class="media-fallback hero-fallback" aria-hidden="true">
+              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M12 22V12M12 12C12 7 16 3 21 3c0 5-4 9-9 9ZM12 12C12 7 8 3 3 3c0 5 4 9 9 9Z" />
+              </svg>
+              <span>Samarqand</span>
+            </div>
+            <img
+              src="/src/assets/images/hero_samarkand_green_1797832517647.jpg"
+              alt="Samarqanddagi chinorlar bilan o'ralgan yashil xiyobon va Registon gumbazlari"
+              class="hero-img"
+              referrerpolicy="no-referrer"
+            />
+          </div>
+        </div>
+
+        <!-- Full-width contextual facts row below hero split -->
+        <div class="container">
+          <div class="hero-facts-strip" aria-label="Samarqand ekologik ko'rsatkichlari">
+            <div class="hero-fact">
+              <span class="fact-value">4</span>
+              <span class="fact-label" data-i18n="fact1Label">Asosiy ekologik yo'nalish</span>
+            </div>
+            <div class="hero-fact">
+              <span class="fact-value">8</span>
+              <span class="fact-label" data-i18n="fact2Label">Kundalik tejamkor odatlar</span>
+            </div>
+            <div class="hero-fact">
+              <span class="fact-value">5</span>
+              <span class="fact-label" data-i18n="fact3Label">Bilimni tekshirish savollari</span>
+            </div>
+            <div class="hero-fact">
+              <span class="fact-value" id="hero-pledge-count">0</span>
+              <span class="fact-label" data-i18n="fact4Label">Jami berilgan eko-va'dalar</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 1: Muammolar (Environmental Issues) -->
+      <section class="section" id="muammolar">
+        <div class="container">
+          <div class="section-header">
+            <div class="section-heading-group">
+              <p class="eyebrow-text" data-i18n="issuesEyebrow">01 · Mahalliy va global kontekst</p>
+              <h2 class="section-title" data-i18n="issuesTitle">Muammolar</h2>
+              <p class="section-desc" data-i18n="issuesDesc">
+                Samarqand va O'zbekiston oldidagi eng dolzarb to'rt ekologik masala. Har bir kartani bosing va amaliy tavsiyalar bilan tanishing.
+              </p>
+            </div>
+
+            <div class="filter-bar" role="tablist" aria-label="Muammolarni saralash" id="issue-filters">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <div class="issues-grid" id="issues-grid">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 2: Amaliy yechimlar (Daily Eco-Habits Tracker) -->
+      <section class="section section-tinted" id="yechimlar">
+        <div class="container">
+          <div class="section-header">
+            <div class="section-heading-group">
+              <p class="eyebrow-text" data-i18n="habitsEyebrow">02 · Kundalik odatlar kuzatuvchisi</p>
+              <h2 class="section-title" data-i18n="habitsTitle">Amaliy yechimlar</h2>
+              <p class="section-desc" data-i18n="habitsDesc">
+                O'zingiz bajara oladigan kichik odatlarni belgilang va bir oy ichida tabiatga ko'rsatadigan taxminiy foydangizni ko'ring.
+              </p>
+            </div>
+
+            <div class="filter-bar" role="tablist" aria-label="Odatlarni saralash" id="habit-filters">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <div class="habits-layout">
+            <!-- Checklist Column -->
+            <div class="habits-list-panel">
+              <div class="panel-toolbar">
+                <span class="toolbar-summary" id="habit-selection-summary">0 / 8</span>
+                <div class="toolbar-buttons">
+                  <button type="button" id="habits-select-all" class="btn-link" data-i18n="selectAll">
+                    Barchasini belgilash
+                  </button>
+                  <button type="button" id="habits-reset" class="btn-link" data-i18n="clearAll">
+                    Tozalash
+                  </button>
+                </div>
+              </div>
+
+              <div class="habits-list" id="habits-list">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+
+            <!-- Impact Summary Column -->
+            <aside class="impact-panel" aria-live="polite">
+              <div class="impact-header">
+                <p class="eyebrow-text" data-i18n="impactEyebrow">Bir oylik taxminiy samara</p>
+                <h3 class="impact-title" data-i18n="impactTitle">Sizning hissangiz</h3>
+              </div>
+
+              <div class="impact-progress-block">
+                <div class="impact-progress-row">
+                  <span data-i18n="impactProgressLabel">Bajarilgan odatlar ulushi</span>
+                  <strong class="tabular" id="impact-percent">0%</strong>
+                </div>
+                <div class="progress-track" aria-hidden="true">
+                  <div class="progress-fill" id="impact-progress-fill" style="width: 0%"></div>
+                </div>
+              </div>
+
+              <div class="impact-metrics">
+                <div class="impact-metric-row">
+                  <div class="impact-metric-copy">
+                    <span class="impact-metric-label" data-i18n="metricPlasticLabel">Tejalgan plastik idish va paket</span>
+                    <span class="impact-metric-sub" data-i18n="metricPlasticSub">Dona / oyiga</span>
+                  </div>
+                  <span class="impact-metric-value tabular" id="impact-plastic">0</span>
+                </div>
+
+                <div class="impact-metric-row">
+                  <div class="impact-metric-copy">
+                    <span class="impact-metric-label" data-i18n="metricWaterLabel">Tejalgan toza ichimlik suvi</span>
+                    <span class="impact-metric-sub" data-i18n="metricWaterSub">Litr / oyiga</span>
+                  </div>
+                  <span class="impact-metric-value tabular" id="impact-water">0 L</span>
+                </div>
+
+                <div class="impact-metric-row">
+                  <div class="impact-metric-copy">
+                    <span class="impact-metric-label" data-i18n="metricCo2Label">Kamaytirilgan CO₂ chiqindisi</span>
+                    <span class="impact-metric-sub" data-i18n="metricCo2Sub">Kilogramm / oyiga</span>
+                  </div>
+                  <span class="impact-metric-value tabular" id="impact-co2">0 kg</span>
+                </div>
+
+                <div class="impact-metric-row">
+                  <div class="impact-metric-copy">
+                    <span class="impact-metric-label" data-i18n="metricEnergyLabel">Tejalgan elektr energiyasi</span>
+                    <span class="impact-metric-sub" data-i18n="metricEnergySub">kVt·soat / oyiga</span>
+                  </div>
+                  <span class="impact-metric-value tabular" id="impact-energy">0 kWh</span>
+                </div>
+              </div>
+
+              <p class="impact-note" id="impact-message" data-i18n="impactEmptyMsg">
+                Hisob-kitobni ko'rish uchun chap ro'yxatdan kamida bitta kundalik odatni tanlang. Tanlovingiz brauzer xotirasida saqlanadi.
+              </p>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 3: Samarqand Eko-Xaritasi (Leaflet.js + OpenStreetMap) -->
+      <section class="section" id="eko-xarita">
+        <div class="container">
+          <div class="section-header">
+            <div class="section-heading-group">
+              <p class="eyebrow-text" data-i18n="mapEyebrow">03 · Interaktiv shahar xaritasi</p>
+              <h2 class="section-title" data-i18n="mapTitle">Samarqand Eko-Xaritasi</h2>
+              <p class="section-desc" data-i18n="mapDesc">
+                Samarqanddagi asosiy yashil hududlar, saralash nuqtalari va eko-tadbir joylari. Nuqtani bosib foydali tavsiya bilan tanishing.
+              </p>
+            </div>
+
+            <div class="filter-bar" role="tablist" aria-label="Xarita nuqtalarini saralash" id="map-filters">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <div class="map-layout">
+            <div class="map-canvas-wrap">
+              <div id="eco-map" class="eco-map" aria-label="Samarqand interaktiv ekologik xaritasi"></div>
+              <div id="eco-map-fallback" class="map-fallback" hidden>
+                <p data-i18n="mapFallbackText">
+                  Xarita yuklanmadi. Internet aloqasini tekshiring yoki quyidagi ro'yxatdan foydalaning.
+                </p>
+              </div>
+              <div class="map-legend" aria-label="Xarita belgilari">
+                <span class="map-legend-item">
+                  <span class="legend-swatch swatch-green" aria-hidden="true"></span>
+                  <span data-i18n="mapCatGreen">Yashil hududlar</span>
+                </span>
+                <span class="map-legend-item">
+                  <span class="legend-swatch swatch-water" aria-hidden="true"></span>
+                  <span data-i18n="mapCatRecycle">Saralash nuqtalari</span>
+                </span>
+                <span class="map-legend-item">
+                  <span class="legend-swatch swatch-amber" aria-hidden="true"></span>
+                  <span data-i18n="mapCatEvents">Eko-tadbirlar</span>
+                </span>
+              </div>
+            </div>
+
+            <aside class="map-sidebar" aria-label="Xarita nuqtalari ro'yxati">
+              <div class="map-sidebar-head">
+                <h3 class="map-sidebar-title" data-i18n="mapListTitle">Joylar ro'yxati</h3>
+                <span class="map-sidebar-count tabular" id="map-list-count">0</span>
+              </div>
+              <ul class="map-spots-list" id="map-spots-list">
+                <!-- Populated by JS -->
+              </ul>
+              <p class="map-disclaimer" data-i18n="mapDisclaimer">
+                Saralash va tadbir nuqtalari "(namuna nuqta — yangilanmoqda)" sifatida belgilangan; tasdiqlangan manzillar bilan yangilab boriladi.
+              </p>
+              <div class="map-sidebar-footer">
+                <p class="map-suggest-note" data-i18n="mapSuggestNote">
+                  Yangi yashil hudud, saralash nuqtasi yoki eko-tadbir bilsangiz, xaritaga qo'shishimiz uchun yuboring.
+                </p>
+                <a
+                  class="btn btn-primary btn-full map-suggest-btn"
+                  id="map-suggest-link"
+                  href="https://docs.google.com/forms/d/e/1FAIpQLSfWKMzq4eMDcFSU0C0nRYtO_blzHmZ6CHhcgc9xLYKDVo4wSQ/viewform"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-i18n="mapSuggestBtn"
+                >+ Yangi nuqta taklif qilish</a>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 4: Shaxsiy Eko-Kalkulyator -->
+      <section class="section section-tinted" id="kalkulyator">
+        <div class="container">
+          <div class="section-header single-column">
+            <p class="eyebrow-text" data-i18n="calcEyebrow">04 · Kundalik ta'sirni baholash</p>
+            <h2 class="section-title" data-i18n="calcTitle">Shaxsiy Eko-Kalkulyator</h2>
+            <p class="section-desc" data-i18n="calcDesc">
+              Besh oddiy savolga javob berib, shaxsiy Eko-ballingizni (0–100) bilib oling va eng zaif odatlaringiz bo'yicha 3 ta amaliy tavsiya oling.
+            </p>
+          </div>
+
+          <div class="calc-layout">
+            <div class="surface-panel calc-controls">
+              <!-- 1. Water slider -->
+              <div class="calc-group">
+                <div class="calc-label-row">
+                  <label for="calc-water" class="calc-label" data-i18n="calcWaterLabel">
+                    Kunlik suv ishlatish (daqiqa dush/suv)
+                  </label>
+                  <output for="calc-water" id="calc-water-val" class="calc-output tabular">10 daq</output>
+                </div>
+                <input type="range" id="calc-water" class="calc-range" min="2" max="30" step="1" value="10" />
+                <div class="calc-range-scale">
+                  <span>2</span>
+                  <span>15</span>
+                  <span>30</span>
+                </div>
+              </div>
+
+              <!-- 2. Plastic slider -->
+              <div class="calc-group">
+                <div class="calc-label-row">
+                  <label for="calc-plastic" class="calc-label" data-i18n="calcPlasticLabel">
+                    Haftalik bir martalik plastik (dona)
+                  </label>
+                  <output for="calc-plastic" id="calc-plastic-val" class="calc-output tabular">10 dona</output>
+                </div>
+                <input type="range" id="calc-plastic" class="calc-range" min="0" max="40" step="1" value="10" />
+                <div class="calc-range-scale">
+                  <span>0</span>
+                  <span>20</span>
+                  <span>40</span>
+                </div>
+              </div>
+
+              <!-- 3. Transport -->
+              <fieldset class="calc-group calc-fieldset">
+                <legend class="calc-label" data-i18n="calcTransportLabel">Kundalik transport turi</legend>
+                <div class="calc-segmented" id="calc-transport">
+                  <label class="calc-seg-opt">
+                    <input type="radio" name="calcTransport" value="walk" />
+                    <span data-i18n="calcTransWalk">Piyoda / velosiped</span>
+                  </label>
+                  <label class="calc-seg-opt">
+                    <input type="radio" name="calcTransport" value="transit" checked />
+                    <span data-i18n="calcTransTransit">Jamoat transporti</span>
+                  </label>
+                  <label class="calc-seg-opt">
+                    <input type="radio" name="calcTransport" value="car" />
+                    <span data-i18n="calcTransCar">Shaxsiy avtomobil</span>
+                  </label>
+                </div>
+              </fieldset>
+
+              <!-- 4. Energy -->
+              <fieldset class="calc-group calc-fieldset">
+                <legend class="calc-label" data-i18n="calcEnergyLabel">Elektr energiyasini tejash odati</legend>
+                <div class="calc-segmented" id="calc-energy">
+                  <label class="calc-seg-opt">
+                    <input type="radio" name="calcEnergy" value="high" />
+                    <span data-i18n="calcEnergyHigh">Yuqori</span>
+                  </label>
+                  <label class="calc-seg-opt">
+                    <input type="radio" name="calcEnergy" value="medium" checked />
+                    <span data-i18n="calcEnergyMed">O'rtacha</span>
+                  </label>
+                  <label class="calc-seg-opt">
+                    <input type="radio" name="calcEnergy" value="low" />
+                    <span data-i18n="calcEnergyLow">Past</span>
+                  </label>
+                </div>
+              </fieldset>
+
+              <!-- 5. Sorting -->
+              <fieldset class="calc-group calc-fieldset">
+                <legend class="calc-label" data-i18n="calcSortLabel">Chiqindilarni saralash odati</legend>
+                <div class="calc-segmented" id="calc-sort">
+                  <label class="calc-seg-opt">
+                    <input type="radio" name="calcSort" value="always" />
+                    <span data-i18n="calcSortAlways">Doim</span>
+                  </label>
+                  <label class="calc-seg-opt">
+                    <input type="radio" name="calcSort" value="sometimes" checked />
+                    <span data-i18n="calcSortSometimes">Ba'zan</span>
+                  </label>
+                  <label class="calc-seg-opt">
+                    <input type="radio" name="calcSort" value="no" />
+                    <span data-i18n="calcSortNo">Yo'q</span>
+                  </label>
+                </div>
+              </fieldset>
+            </div>
+
+            <!-- Live Eko-ball Output -->
+            <aside class="calc-result-panel" aria-live="polite">
+              <p class="eyebrow-text" data-i18n="calcScoreEyebrow">Sizning natijangiz</p>
+
+              <div class="score-ring-wrap">
+                <svg class="score-ring" viewBox="0 0 160 160" width="160" height="160" aria-hidden="true">
+                  <circle class="score-ring-bg" cx="80" cy="80" r="68"></circle>
+                  <circle class="score-ring-fill" id="calc-ring-fill" cx="80" cy="80" r="68"></circle>
+                </svg>
+                <div class="score-ring-center">
+                  <span class="score-number tabular" id="calc-score">65</span>
+                  <span class="score-max">/ 100</span>
+                </div>
+              </div>
+
+              <div class="calc-tier-block">
+                <span class="calc-tier-label" data-i18n="calcTierPrefix">Eko-ball darajasi</span>
+                <span class="calc-tier-badge" id="calc-tier-badge">Yaxshi yo'lda</span>
+              </div>
+
+              <div class="progress-track calc-bar-track" aria-hidden="true">
+                <div class="progress-fill" id="calc-bar-fill" style="width: 65%"></div>
+              </div>
+
+              <div class="calc-tips-section">
+                <h3 class="calc-tips-title" data-i18n="calcTipsHeading">Siz uchun 3 ta shaxsiy tavsiya</h3>
+                <ul class="calc-tips-list" id="calc-tips-list">
+                  <!-- Populated by JS -->
+                </ul>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 5: Afsona yoki Haqiqat? (3D Flip Cards) -->
+      <section class="section" id="afsona-haqiqat">
+        <div class="container">
+          <div class="section-header">
+            <div class="section-heading-group">
+              <p class="eyebrow-text" data-i18n="mythsEyebrow">05 · Keng tarqalgan fikrlar</p>
+              <h2 class="section-title" data-i18n="mythsTitle">Afsona yoki Haqiqat?</h2>
+              <p class="section-desc" data-i18n="mythsDesc">
+                Har bir kartani bosing va ekologik fikrlarning qaysi biri ilmiy haqiqat, qaysi biri esa afsona ekanini bilib oling.
+              </p>
+            </div>
+            <div class="myths-toolbar">
+              <span class="myths-progress tabular" id="myths-progress">0 / 6</span>
+              <button type="button" id="myths-reset" class="btn-link" data-i18n="mythsReset">
+                Hammasini yopish
+              </button>
+            </div>
+          </div>
+
+          <div class="flip-grid" id="flip-grid">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 6: Haftalik Eko-Challenge -->
+      <section class="section section-tinted" id="challenge">
+        <div class="container">
+          <div class="section-header">
+            <div class="section-heading-group">
+              <p class="eyebrow-text" data-i18n="challengeEyebrow">06 · Haftalik missiyalar va nishonlar</p>
+              <h2 class="section-title" data-i18n="challengeTitle">Haftalik Eko-Challenge</h2>
+              <p class="section-desc" data-i18n="challengeDesc">
+                Ushbu hafta uchun 4 ta amaliy vazifani bajaring va virtual ekologik nishonlarni qo'lga kiriting. Natija brauzeringizda saqlanadi.
+              </p>
+            </div>
+            <button type="button" id="challenge-reset" class="btn btn-outline" data-i18n="challengeReset">
+              Haftani yangilash
+            </button>
+          </div>
+
+          <div class="challenge-layout">
+            <div class="surface-panel challenge-panel">
+              <div class="challenge-progress-head">
+                <span data-i18n="challengeProgressLabel">Haftalik jarayon</span>
+                <strong class="tabular" id="challenge-progress-text">0 / 4 · 0%</strong>
+              </div>
+              <div class="progress-track challenge-track" aria-hidden="true">
+                <div class="progress-fill" id="challenge-progress-fill" style="width: 0%"></div>
+              </div>
+
+              <div class="missions-list" id="missions-list">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+
+            <div class="surface-panel badges-panel">
+              <div class="badges-head">
+                <h3 class="panel-title" data-i18n="badgesTitle">Ochilgan nishonlar</h3>
+                <span class="badges-count tabular" id="badges-count">0 / 4</span>
+              </div>
+              <div class="badges-grid" id="badges-grid">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 7: Statistika va Grafiklar (Chart.js) -->
+      <section class="section" id="statistika">
+        <div class="container">
+          <div class="section-header single-column">
+            <p class="eyebrow-text" data-i18n="statsEyebrow">07 · Ma'lumotlar va vizual tahlil</p>
+            <h2 class="section-title" data-i18n="statsTitle">Statistika va Grafiklar</h2>
+            <p class="section-desc" data-i18n="statsDesc">
+              Jamoa eko-va'dalari bo'yicha jonli taqsimot hamda 5 ta oddiy odat bir oyda beradigan taxminiy tejamkorlik ko'rsatkichlari.
+            </p>
+          </div>
+
+          <div class="charts-grid">
+            <div class="surface-panel chart-card">
+              <div class="chart-card-head">
+                <h3 class="chart-title" data-i18n="chartPledgesTitle">Eko-va'dalar yo'nalishlari</h3>
+                <p class="chart-subtitle" data-i18n="chartPledgesSub">
+                  Yangi eko-va'da qoldirilganda darhol yangilanadi
+                </p>
+              </div>
+              <div class="chart-box chart-box-doughnut">
+                <canvas id="pledges-doughnut-chart" aria-label="Eko-va'dalar toifalari grafigi"></canvas>
+              </div>
+              <div class="chart-legend-list" id="pledges-chart-summary">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+
+            <div class="surface-panel chart-card">
+              <div class="chart-card-head">
+                <h3 class="chart-title" data-i18n="chartSavingsTitle">Bir oylik taxminiy tejamkorlik</h3>
+                <p class="chart-subtitle" data-i18n="chartSavingsSub">
+                  5 ta asosiy odat bo'yicha 1 o'quvchi uchun taxminiy (namunaviy) hisob-kitob
+                </p>
+              </div>
+              <div class="chart-box chart-box-bar">
+                <canvas id="habits-bar-chart" aria-label="Bir oylik ekologik tejamkorlik grafigi"></canvas>
+              </div>
+              <p class="chart-footnote" data-i18n="chartFootnote">
+                Eslatma: ustunlar oson taqqoslash uchun moslashtirilgan; aniq birliklar (dona, litr, kg CO₂, kVt·s) kursor olib borilganda ko'rsatiladi.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 8: Sinov va Ishtirok (Quiz & Eco-Pledge — Kept Intact) -->
+      <section class="section section-tinted" id="sinov-va-ishtirok">
+        <div class="container">
+          <div class="section-header single-column">
+            <p class="eyebrow-text" data-i18n="engageEyebrow">08 · Bilim va shaxsiy mas'uliyat</p>
+            <h2 class="section-title" data-i18n="engageTitle">Sinov va Ishtirok</h2>
+            <p class="section-desc" data-i18n="engageDesc">
+              Besh savollik qisqa sinov orqali ekologik bilimlaringizni tekshiring va Samarqand uchun o'z shaxsiy eko-va'dangizni qoldiring.
+            </p>
+          </div>
+
+          <div class="engage-layout">
+            <!-- Quiz Panel -->
+            <div class="surface-panel quiz-panel" id="quiz-panel">
+              <div class="panel-header-row">
+                <div>
+                  <h3 class="panel-title" data-i18n="quizHeading">Ekologik sinov</h3>
+                  <p class="panel-subtitle" data-i18n="quizSubheading">5 ta savol · darhol tushuntirish bilan</p>
+                </div>
+                <span class="quiz-counter tabular" id="quiz-counter">1 / 5</span>
+              </div>
+
+              <div class="progress-track quiz-progress" aria-hidden="true">
+                <div class="progress-fill" id="quiz-progress-fill" style="width: 20%"></div>
+              </div>
+
+              <div id="quiz-body" class="quiz-body">
+                <!-- Populated dynamically by JS -->
+              </div>
+            </div>
+
+            <!-- Eco-Pledge Panel -->
+            <div class="surface-panel pledge-panel" id="eko-vada">
+              <div class="panel-header-row">
+                <div>
+                  <h3 class="panel-title" data-i18n="pledgeHeading">Eko-va'da</h3>
+                  <p class="panel-subtitle" data-i18n="pledgeSubheading">Samarqand uchun bitta aniq majburiyat</p>
+                </div>
+                <div class="pledge-count-block">
+                  <span class="pledge-count-num tabular" id="pledge-count">0</span>
+                  <span class="pledge-count-label" data-i18n="pledgeCountLabel">va'da</span>
+                </div>
+              </div>
+
+              <form id="pledge-form" class="pledge-form" novalidate>
+                <div class="form-field">
+                  <label for="pledge-name" data-i18n="labelName">Ismingiz</label>
+                  <input
+                    type="text"
+                    id="pledge-name"
+                    name="name"
+                    maxlength="48"
+                    autocomplete="given-name"
+                    placeholder="Masalan: Madina Karimova"
+                    required
+                  />
+                  <span class="field-error" id="error-name" role="alert"></span>
+                </div>
+
+                <div class="form-field">
+                  <label for="pledge-neighborhood" data-i18n="labelNeighborhood">Mahalla yoki tuman</label>
+                  <input
+                    type="text"
+                    id="pledge-neighborhood"
+                    name="neighborhood"
+                    list="samarkand-neighborhoods"
+                    maxlength="60"
+                    placeholder="Masalan: Qorasuv, Sartepo, Registon..."
+                    required
+                  />
+                  <datalist id="samarkand-neighborhoods">
+                    <option value="Registon"></option>
+                    <option value="Siyob"></option>
+                    <option value="Qorasuv"></option>
+                    <option value="Sartepo"></option>
+                    <option value="Bog'ishamol"></option>
+                    <option value="Universitet xiyoboni"></option>
+                    <option value="Motrid"></option>
+                    <option value="Dahbed"></option>
+                    <option value="So'g'diyona"></option>
+                    <option value="Bog'i Maydon"></option>
+                  </datalist>
+                  <span class="field-error" id="error-neighborhood" role="alert"></span>
+                </div>
+
+                <div class="form-field">
+                  <label for="pledge-action" data-i18n="labelCommitment">Asosiy va'dangiz</label>
+                  <textarea
+                    id="pledge-action"
+                    name="commitment"
+                    rows="2"
+                    maxlength="180"
+                    placeholder="O'z ekologik va'dangizni yozing yoki quyidagi tavsiyalardan birini tanlang..."
+                    required
+                  ></textarea>
+                  <span class="field-error" id="error-commitment" role="alert"></span>
+
+                  <div class="pledge-suggestions-wrap">
+                    <span class="pledge-suggestions-label" data-i18n="suggestionsLabel">Tavsiyalar</span>
+                    <div class="pledge-chips" id="pledge-suggestions" role="group" aria-label="Tavsiya etilgan va'dalar">
+                      <!-- Populated by JS -->
+                    </div>
+                  </div>
+                </div>
+
+                <fieldset class="visibility-fieldset">
+                  <legend class="visibility-legend" data-i18n="labelVisibility">Ko'rinish</legend>
+                  <div class="visibility-toggle">
+                    <label class="visibility-option">
+                      <input type="radio" name="visibility" value="public" checked />
+                      <span class="visibility-option-text" data-i18n="visPublic">Ommaviy</span>
+                    </label>
+                    <label class="visibility-option">
+                      <input type="radio" name="visibility" value="private" />
+                      <span class="visibility-option-text">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                        </svg>
+                        <span data-i18n="visPrivate">Shaxsiy</span>
+                      </span>
+                    </label>
+                  </div>
+                  <p class="visibility-hint" id="visibility-hint" data-i18n="visPublicHint">
+                    Umumiy ro'yxatda hamma ko'rishi mumkin.
+                  </p>
+                </fieldset>
+
+                <button type="submit" class="btn btn-primary btn-full" data-i18n="pledgeSubmit">
+                  Eko-va'dani qoldirish
+                </button>
+                <p class="form-feedback" id="pledge-feedback" role="status" aria-live="polite"></p>
+              </form>
+
+              <div class="pledge-feed-header">
+                <h4 class="pledge-feed-title" data-i18n="recentPledgesTitle">So'nggi va'dalar</h4>
+                <span class="pledge-storage-note" data-i18n="storageNote">Brauzerda saqlanadi</span>
+              </div>
+              <ul class="pledge-list" id="pledge-list">
+                <!-- Populated safely via DOM methods by JS -->
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+      <!-- Section 9: Biz haqimizda va Ulashish -->
+      <section class="section" id="biz-haqimizda">
+        <div class="container">
+          <div class="section-header single-column">
+            <p class="eyebrow-text" data-i18n="aboutEyebrow">09 · Loyiha maqsadi va muallif</p>
+            <h2 class="section-title" data-i18n="aboutTitle">Biz haqimizda va Ulashish</h2>
+            <p class="section-desc" data-i18n="aboutDesc">
+              EkoSamarqand — ekologiya bo'yicha xabardorlikni oshiruvchi ochiq ta'lim platformasi.
+            </p>
+          </div>
+
+          <div class="about-layout">
+            <div class="about-left">
+              <div class="surface-panel mission-card">
+                <h3 class="about-card-title" data-i18n="missionTitle">Loyiha maqsadi</h3>
+                <p class="about-card-text" data-i18n="missionText">
+                  Maqsadim — Samarqand yoshlari va aholisiga ekologik muammolarni sodda, mahalliy misollar orqali tushuntirish hamda har kungi kichik tejamkor odatlarni boshlashga ilhomlantirish. Sayt to'liq brauzerda ishlaydi va barcha foydalanuvchilar uchun bepul ochiq.
+                </p>
+              </div>
+
+              <div class="team-grid team-grid-single">
+                <div class="surface-panel team-card">
+                  <span class="team-role-index" data-i18n="authorLabel">Muallif</span>
+                  <h4 class="team-name">Asilbek Abdumajitov</h4>
+                  <p class="team-role" data-i18n="teamRole1">Dasturlash, dizayn va kontent</p>
+                </div>
+              </div>
+            </div>
+
+            <aside class="surface-panel share-panel">
+              <h3 class="about-card-title" data-i18n="shareTitle">Ulashish va fikr-mulohaza</h3>
+              <p class="share-desc" data-i18n="shareDesc">
+                Loyihani do'stlaringiz va yaqinlaringizga yuboring yoki QR-kodni skaner qilib oching.
+              </p>
+
+              <div class="share-buttons">
+                <a
+                  id="share-telegram"
+                  href="https://t.me/share/url"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn btn-primary btn-full"
+                  data-i18n="shareTelegram"
+                >
+                  Telegram'da ulashish
+                </a>
+                <button
+                  type="button"
+                  id="share-copy"
+                  class="btn btn-outline btn-full"
+                  data-i18n="shareCopy"
+                >
+                  Havolani nusxalash
+                </button>
+                <a
+                  id="feedback-link"
+                  href="https://docs.google.com/forms/d/1vji1ucu18faqEjtz94l4dnQo0IcAkwwAl9HgWKS5G4I/viewform"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn btn-outline btn-full"
+                  data-i18n="feedbackBtn"
+                >
+                  Fikr-mulohaza qoldirish
+                </a>
+              </div>
+
+              <div class="qr-card">
+                <div id="share-qr" class="qr-box" aria-label="Sahifa havolasining QR-kodi"></div>
+                <div class="qr-copy">
+                  <span class="qr-title" data-i18n="qrTitle">QR-kod</span>
+                  <span class="qr-caption" data-i18n="qrCaption">
+                    Telefon kamerasi bilan skaner qilib EkoSamarqand'ni oching.
+                  </span>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Quiet Footer -->
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div class="footer-brand-block">
+          <a href="#top" class="brand-wordmark footer-logo">EkoSamarqand</a>
+          <p class="footer-meta" data-i18n="footerProject">
+            EkoSamarqand
+          </p>
+        </div>
+
+        <nav class="footer-links" aria-label="Pastki navigatsiya">
+          <a href="#muammolar" data-i18n="navIssues">Muammolar</a>
+          <a href="#yechimlar" data-i18n="navHabits">Amaliy yechimlar</a>
+          <a href="#eko-xarita" data-i18n="navMapFull">Eko-Xarita</a>
+          <a href="#kalkulyator" data-i18n="navCalcFull">Eko-Kalkulyator</a>
+          <a href="#afsona-haqiqat" data-i18n="navMyths">Afsona yoki Haqiqat?</a>
+          <a href="#challenge" data-i18n="navChallengeFull">Haftalik Challenge</a>
+          <a href="#statistika" data-i18n="navStats">Statistika</a>
+          <a href="#sinov-va-ishtirok" data-i18n="navQuiz">Sinov</a>
+          <a href="#eko-vada" data-i18n="navPledge">Eko-va'da</a>
+          <a href="#biz-haqimizda" data-i18n="navAbout">Biz haqimizda</a>
+        </nav>
+
+        <p class="footer-note" data-i18n="footerPrivacy">
+          Barcha ma'lumotlar qurilmangizda saqlanadi · Ro'yxatdan o'tish va API kalit talab etilmaydi.
+        </p>
+      </div>
+    </footer>
+
+    <!-- Issue Detail Modal Dialog -->
+    <dialog id="issue-modal" class="issue-modal" aria-labelledby="modal-title">
+      <div class="modal-card">
+        <div class="modal-media-wrap">
+          <img id="modal-image" src="" alt="" class="modal-image" referrerpolicy="no-referrer" />
+          <button type="button" id="modal-close" class="modal-close-btn" aria-label="Yopish">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+        <div class="modal-content">
+          <p class="eyebrow-text" id="modal-eyebrow"></p>
+          <h3 class="modal-title" id="modal-title"></h3>
+          <p class="modal-summary" id="modal-summary"></p>
+
+          <div class="modal-fact-box">
+            <span class="modal-fact-value tabular" id="modal-stat-value"></span>
+            <span class="modal-fact-caption" id="modal-stat-caption"></span>
+          </div>
+
+          <h4 class="modal-tips-heading" data-i18n="modalTipsHeading">Samarqandda nima qilish mumkin?</h4>
+          <ul class="modal-tips-list" id="modal-tips-list"></ul>
+
+          <div class="modal-actions">
+            <a href="#yechimlar" id="modal-action-link" class="btn btn-primary" data-i18n="modalGoHabits">
+              Amaliy odatlarga o'tish
+            </a>
+            <button type="button" id="modal-dismiss" class="btn btn-outline" data-i18n="closeBtn">
+              Yopish
+            </button>
+          </div>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+    <!-- Free CDN Libraries (no API keys required) -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" crossorigin=""></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" crossorigin=""></script>
+    <script type="module" src="/src/app.js"></script>
+  </body>
+</html>

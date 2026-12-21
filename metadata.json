@@ -1,0 +1,6 @@
+{
+  "name": "EkoSamarqand",
+  "description": "Samarqand yoshlari va aholisi uchun ekologik va ijtimoiy xabardorlikni oshiruvchi interaktiv veb-ilova.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
