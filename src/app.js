@@ -165,6 +165,8 @@ const I18N = {
     errNameRequired: 'Iltimos, ismingizni kiriting.',
     errNeighborhoodRequired: 'Iltimos, mahalla yoki tumaningizni yozing.',
     errCommitmentRequired: "Iltimos, kamida 5 ta belgidan iborat va'da yozing.",
+    labelCategory: "Yo'nalish",
+    errCategoryRequired: "Iltimos, yo'nalishni tanlang.",
     pledgeSubmitting: 'Yuborilmoqda...',
     pledgeSavedPublic: "Rahmat! Ommaviy eko-va'dangiz yuqoriga qadaldi va barchaga jonli ko'rsatilmoqda.",
     pledgeSavedPrivate: "Saqlandi! Shaxsiy va'dangiz faqat sizga ko'rinadi.",
@@ -422,6 +424,8 @@ const I18N = {
     errNameRequired: 'Please enter your name.',
     errNeighborhoodRequired: 'Please enter your neighborhood or district.',
     errCommitmentRequired: 'Please write a pledge (at least 5 characters).',
+    labelCategory: 'Category',
+    errCategoryRequired: 'Please select a category.',
     pledgeSubmitting: 'Saving...',
     pledgeSavedPublic: 'Thank you! Your public eco-pledge is pinned at the top and live for everyone.',
     pledgeSavedPrivate: 'Saved! Your private pledge is visible only to you.',
@@ -535,7 +539,7 @@ const I18N = {
       'Note: bars are scaled for easy visual comparison; hover any bar to see exact units (items, liters, kg CO₂, kWh).',
     chartCatWater: 'Water',
     chartCatPlastic: 'Plastic/Waste',
-    chartCatGreen: 'Green Spaces',
+    chartCatGreen: 'Green spaces',
     chartCatTransport: 'Transport',
     chartCatOther: 'Other',
     engageEyebrow: '08 · Knowledge & Commitment',
@@ -680,6 +684,8 @@ const I18N = {
     errNameRequired: 'Пожалуйста, введите ваше имя.',
     errNeighborhoodRequired: 'Пожалуйста, укажите махаллю или район.',
     errCommitmentRequired: 'Пожалуйста, напишите обещание (минимум 5 символов).',
+    labelCategory: 'Категория',
+    errCategoryRequired: 'Пожалуйста, выберите категорию.',
     pledgeSubmitting: 'Сохранение...',
     pledgeSavedPublic: 'Спасибо! Ваше публичное эко-обещание закреплено сверху и видно всем.',
     pledgeSavedPrivate: 'Сохранено! Ваше личное обещание видно только вам.',
@@ -1405,33 +1411,46 @@ const QUIZ_QUESTIONS = [
 /* ===========================
    Pledge Commitments & Seed
    =========================== */
+const PLEDGE_CATEGORIES = [
+  { id: 'water', color: '#1d6b7d', labelKey: 'chartCatWater' },
+  { id: 'waste', color: '#1f4d3a', labelKey: 'chartCatPlastic' },
+  { id: 'green', color: '#6b8e78', labelKey: 'chartCatGreen' },
+  { id: 'transport', color: '#b4691e', labelKey: 'chartCatTransport' },
+  { id: 'other', color: '#94a096', labelKey: 'chartCatOther' },
+];
+
 const PLEDGE_OPTIONS = [
   {
     id: 'no-bag',
+    category: 'waste',
     uz: "Bozorga doimo matoli sumka bilan boraman",
     en: 'I will bring a reusable cloth bag to markets',
     ru: 'Всегда буду ходить на рынок с тканевой сумкой',
   },
   {
     id: 'save-water',
+    category: 'water',
     uz: "Suvni tejayman va ariqlarni toza tutaman",
     en: 'I will conserve water and keep canals clean',
     ru: 'Буду беречь воду и следить за чистотой арыков',
   },
   {
     id: 'plant-care',
+    category: 'green',
     uz: "Ekkan ko'chatlarimni yoz davomida parvarishlayman",
     en: 'I will care for newly planted saplings all summer',
     ru: 'Буду ухаживать за посаженными саженцами всё лето',
   },
   {
     id: 'walk-more',
+    category: 'transport',
     uz: "Yaqin masofalarga piyoda yoki jamoat transportida boraman",
     en: 'I will walk or use public transit for short trips',
     ru: 'На короткие расстояния буду ходить пешком или ездить на транспорте',
   },
   {
     id: 'recycle',
+    category: 'waste',
     uz: "Uyda qog'oz va plastik chiqindilarni alohida yig'aman",
     en: 'I will separate paper and plastic waste at home',
     ru: 'Дома буду собирать бумагу и пластик отдельно',
@@ -1583,6 +1602,7 @@ const state = {
   quizScore: 0,
   quizAnsweredIndex: null,
   quizCompleted: false,
+  selectedPledgeCategory: null,
   myPrivatePledges: loadedPrivatePledges.map((entry, idx) =>
     normalizePledgeRecord({ ...entry, visibility: 'private' }, `priv-${idx}`)
   ),
@@ -1685,6 +1705,7 @@ function applyTranslations() {
   }
 
   renderPledgeSuggestions();
+  renderPledgeCategorySelector();
   updateVisibilityHint();
   renderIssueFilters();
   renderIssuesGrid();
@@ -2073,10 +2094,52 @@ function renderQuiz() {
 /* ===========================
    Section 3B: Eco-Pledge Wall
    =========================== */
+function getPledgeCategoryMeta(catId) {
+  const normalized = catId === 'plastic' ? 'waste' : catId;
+  return (
+    PLEDGE_CATEGORIES.find((cat) => cat.id === normalized) ||
+    PLEDGE_CATEGORIES[PLEDGE_CATEGORIES.length - 1]
+  );
+}
+
+function renderPledgeCategorySelector() {
+  const container = document.getElementById('pledge-category-group');
+  const errCat = document.getElementById('error-category');
+  if (!container) return;
+
+  container.setAttribute('aria-label', t('labelCategory'));
+  container.replaceChildren();
+
+  PLEDGE_CATEGORIES.forEach((cat) => {
+    const isSelected = state.selectedPledgeCategory === cat.id;
+    const btn = el(
+      'button',
+      `pledge-cat-pill cat-${cat.id}${isSelected ? ' is-selected' : ''}`
+    );
+    btn.type = 'button';
+    btn.dataset.category = cat.id;
+    btn.setAttribute('role', 'radio');
+    btn.setAttribute('aria-checked', isSelected ? 'true' : 'false');
+
+    const dot = el('span', 'pledge-cat-dot');
+    dot.style.backgroundColor = cat.color;
+    dot.setAttribute('aria-hidden', 'true');
+    btn.append(dot, el('span', '', t(cat.labelKey)));
+
+    btn.addEventListener('click', () => {
+      state.selectedPledgeCategory = cat.id;
+      if (errCat) errCat.textContent = '';
+      renderPledgeCategorySelector();
+    });
+    container.appendChild(btn);
+  });
+}
+
 function renderPledgeSuggestions() {
   const container = document.getElementById('pledge-suggestions');
   const textarea = document.getElementById('pledge-action');
   const errCommit = document.getElementById('error-commitment');
+  const errCat = document.getElementById('error-category');
   if (!container || !textarea) return;
 
   const currentText = textarea.value.trim();
@@ -2094,6 +2157,11 @@ function renderPledgeSuggestions() {
     chip.addEventListener('click', () => {
       textarea.value = label;
       if (errCommit) errCommit.textContent = '';
+      if (opt.category) {
+        state.selectedPledgeCategory = opt.category;
+        if (errCat) errCat.textContent = '';
+        renderPledgeCategorySelector();
+      }
       syncSuggestionChipStates();
       textarea.focus();
     });
@@ -2255,6 +2323,16 @@ function createPledgeListItem(entry, isMine) {
 
   li.appendChild(top);
   li.appendChild(el('p', 'pledge-text', getCommitmentDisplayText(entry)));
+
+  const catKey = classifyPledgeCategory(entry);
+  const catMeta = getPledgeCategoryMeta(catKey);
+  const catBadge = el('span', `pledge-card-cat cat-${catMeta.id}`);
+  const catDot = el('span', 'pledge-cat-dot');
+  catDot.style.backgroundColor = catMeta.color;
+  catDot.setAttribute('aria-hidden', 'true');
+  catBadge.append(catDot, el('span', '', t(catMeta.labelKey)));
+  li.appendChild(catBadge);
+
   return li;
 }
 
@@ -2411,18 +2489,22 @@ async function handlePledgeSubmit(event) {
   const errorName = document.getElementById('error-name');
   const errorHood = document.getElementById('error-neighborhood');
   const errorCommit = document.getElementById('error-commitment');
+  const errorCategory = document.getElementById('error-category');
   const feedback = document.getElementById('pledge-feedback');
 
   const name = nameInput.value.trim();
   const neighborhood = hoodInput.value.trim();
   const commitmentText = commitmentInput.value.trim();
   const visibility = getSelectedVisibility();
+  const selectedCategory = state.selectedPledgeCategory;
 
   errorName.textContent = '';
   errorHood.textContent = '';
   errorCommit.textContent = '';
+  if (errorCategory) errorCategory.textContent = '';
   feedback.textContent = '';
 
+  const validCategoryIds = PLEDGE_CATEGORIES.map((c) => c.id);
   let hasError = false;
   if (name.length < 2) {
     errorName.textContent = t('errNameRequired');
@@ -2436,10 +2518,18 @@ async function handlePledgeSubmit(event) {
     errorCommit.textContent = t('errCommitmentRequired');
     hasError = true;
   }
+  if (!selectedCategory || !validCategoryIds.includes(selectedCategory)) {
+    if (errorCategory) errorCategory.textContent = t('errCategoryRequired');
+    hasError = true;
+  }
   if (hasError) {
     if (name.length < 2) nameInput.focus();
     else if (neighborhood.length < 2) hoodInput.focus();
-    else commitmentInput.focus();
+    else if (commitmentText.length < 5) commitmentInput.focus();
+    else {
+      const firstPill = document.querySelector('#pledge-category-group .pledge-cat-pill');
+      if (firstPill) firstPill.focus();
+    }
     return;
   }
 
@@ -2449,10 +2539,7 @@ async function handlePledgeSubmit(event) {
   const safeName = name.slice(0, 48);
   const safeNeighborhood = neighborhood.slice(0, 60);
   const safeText = commitmentText.slice(0, 180);
-  const category = classifyPledgeCategory({
-    commitmentId: matchedPreset ? matchedPreset.id : null,
-    text: safeText,
-  });
+  const category = selectedCategory;
 
   // PRIVATE pledge: strictly localStorage only — NEVER send to Firestore
   if (visibility === 'private') {
@@ -2481,6 +2568,8 @@ async function handlePledgeSubmit(event) {
     nameInput.value = '';
     hoodInput.value = '';
     commitmentInput.value = '';
+    state.selectedPledgeCategory = null;
+    renderPledgeCategorySelector();
     syncSuggestionChipStates();
     feedback.textContent = t('pledgeSavedPrivate');
     return;
@@ -2535,6 +2624,8 @@ async function handlePledgeSubmit(event) {
     nameInput.value = '';
     hoodInput.value = '';
     commitmentInput.value = '';
+    state.selectedPledgeCategory = null;
+    renderPledgeCategorySelector();
     syncSuggestionChipStates();
     feedback.textContent = t('pledgeSavedPublic');
   } catch (err) {
@@ -3385,25 +3476,26 @@ let pledgesChartInstance = null;
 let habitsChartInstance = null;
 
 function classifyPledgeCategory(entry) {
-  const validCategories = ['water', 'plastic', 'green', 'transport', 'other'];
+  const validCategories = ['water', 'waste', 'green', 'transport', 'other'];
+  if (entry && entry.category === 'plastic') return 'waste';
   if (entry && validCategories.includes(entry.category)) return entry.category;
-  if (entry.commitmentId === 'save-water') return 'water';
-  if (entry.commitmentId === 'no-bag' || entry.commitmentId === 'recycle') return 'plastic';
-  if (entry.commitmentId === 'plant-care') return 'green';
-  if (entry.commitmentId === 'walk-more') return 'transport';
+  if (entry && entry.commitmentId === 'save-water') return 'water';
+  if (entry && (entry.commitmentId === 'no-bag' || entry.commitmentId === 'recycle')) return 'waste';
+  if (entry && entry.commitmentId === 'plant-care') return 'green';
+  if (entry && entry.commitmentId === 'walk-more') return 'transport';
 
-  const txt = `${entry.text || entry.commitmentText || ''}`.toLowerCase();
+  const txt = `${(entry && (entry.text || entry.commitmentText)) || ''}`.toLowerCase();
   if (/suv|ariq|dush|jo'mrak|water|tap|shower|canal|вод|арык|душ|кран/.test(txt)) return 'water';
-  if (/plastik|paket|sumka|chiqindi|qog'oz|plastic|bag|recycl|waste|bottle|пластик|пакет|сумк|отход|бумаг|бутыл|мусор/.test(txt)) return 'plastic';
+  if (/plastik|paket|sumka|chiqindi|qog'oz|plastic|bag|recycl|waste|bottle|пластик|пакет|сумк|отход|бумаг|бутыл|мусор/.test(txt)) return 'waste';
   if (/daraxt|ko'chat|bog'|chinor|yashil|tree|plant|sapling|green|park|дерев|сажен|парк|зелен|зелён|сквер|чинар/.test(txt)) return 'green';
   if (/piyoda|avtobus|velosiped|transport|mashina|walk|bike|bus|tram|transit|пешком|автобус|велосипед|транспорт|машин|трамва/.test(txt)) return 'transport';
   return 'other';
 }
 
 function getPledgeCategoryCounts() {
-  const counts = { water: 0, plastic: 0, green: 0, transport: 0, other: 0 };
-  const combined = [...getAllPublicCombined(), ...state.myPrivatePledges];
-  combined.forEach((entry) => {
+  const counts = { water: 0, waste: 0, green: 0, transport: 0, other: 0 };
+  const publicPledges = getAllPublicCombined();
+  publicPledges.forEach((entry) => {
     counts[classifyPledgeCategory(entry)] += 1;
   });
   return counts;
@@ -3415,15 +3507,9 @@ function renderPledgesDoughnutChart() {
   if (!canvas) return;
 
   const counts = getPledgeCategoryCounts();
-  const labels = [
-    t('chartCatWater'),
-    t('chartCatPlastic'),
-    t('chartCatGreen'),
-    t('chartCatTransport'),
-    t('chartCatOther'),
-  ];
-  const values = [counts.water, counts.plastic, counts.green, counts.transport, counts.other];
-  const colors = ['#1d6b7d', '#1f4d3a', '#6b8e78', '#b4691e', '#94a096'];
+  const labels = PLEDGE_CATEGORIES.map((cat) => t(cat.labelKey));
+  const values = PLEDGE_CATEGORIES.map((cat) => counts[cat.id] || 0);
+  const colors = PLEDGE_CATEGORIES.map((cat) => cat.color);
 
   if (summaryEl) {
     summaryEl.replaceChildren();
