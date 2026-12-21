@@ -727,7 +727,7 @@
 
               <div class="pledge-feed-header">
                 <h4 class="pledge-feed-title" data-i18n="recentPledgesTitle">So'nggi va'dalar</h4>
-                <span class="pledge-storage-note" data-i18n="storageNote">Brauzerda saqlanadi</span>
+                <span class="pledge-storage-note" id="pledge-live-note" data-i18n="storageNote">Jonli yangilanadi</span>
               </div>
               <ul class="pledge-list" id="pledge-list">
                 <!-- Populated safely via DOM methods by JS -->
@@ -890,6 +890,8 @@
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" crossorigin=""></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" crossorigin=""></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js" crossorigin=""></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js" crossorigin=""></script>
     <script type="module" src="/src/app.js"></script>
   </body>
 </html>

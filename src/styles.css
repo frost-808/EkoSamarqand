@@ -1340,8 +1340,31 @@ a {
 }
 
 .pledge-storage-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   font-size: 0.78rem;
   color: var(--ink-muted);
+}
+
+.pledge-storage-note.is-live::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--accent-forest);
+  flex-shrink: 0;
+}
+
+.pledge-feed-status {
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px dashed var(--border-strong);
+  background-color: var(--bg-canvas);
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: var(--ink-muted);
+  text-align: center;
 }
 
 .pledge-list {

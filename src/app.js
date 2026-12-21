@@ -8,8 +8,41 @@ const STORAGE_KEYS = {
   habits: 'ekosamarqand_habits',
   pledges: 'ekosamarqand_pledges',
   myPledgeIds: 'ekosamarqand_my_pledge_ids',
+  myPrivatePledges: 'ekosamarqand_my_private_pledges',
+  myPublicPledges: 'ekosamarqand_my_public_pledges',
   challenge: 'ekosamarqand_challenge',
 };
+
+/* ===========================
+   Firebase Cloud Firestore Setup (Compat CDN)
+   =========================== */
+const firebaseConfig = {
+  apiKey: "AIzaSyAvL2tJjku_P9bk_W4GToXzGdmNBXGMmJ0",
+  authDomain: "ekosamarkand.firebaseapp.com",
+  projectId: "ekosamarkand",
+  storageBucket: "ekosamarkand.firebasestorage.app",
+  messagingSenderId: "451124665031",
+  appId: "1:451124665031:web:36b1985c1f37849b01fce2"
+};
+
+let firestoreDb = null;
+let unsubscribePublicFeed = null;
+let unsubscribeAllPublic = null;
+
+function initFirebase() {
+  if (!window.firebase || typeof window.firebase.initializeApp !== 'function') {
+    return null;
+  }
+  try {
+    if (!window.firebase.apps || window.firebase.apps.length === 0) {
+      window.firebase.initializeApp(firebaseConfig);
+    }
+    return window.firebase.firestore();
+  } catch (err) {
+    console.warn('Firebase initialization skipped:', err);
+    return null;
+  }
+}
 
 /* ===========================
    Trilingual Copy Dictionary (UZ / EN / RU)
@@ -125,15 +158,20 @@ const I18N = {
     visPrivateHint: "Faqat sizga ko'rinadi — boshqa tashrif buyuruvchilardan yashirin.",
     pledgeSubmit: "Eko-va'dani qoldirish",
     recentPledgesTitle: "So'nggi va'dalar",
-    storageNote: 'Brauzerda saqlanadi',
+    storageNote: 'Jonli yangilanadi',
     badgeMe: 'Men',
     badgePrivate: 'Shaxsiy',
     publicFeedDivider: "Boshqa ommaviy va'dalar",
     errNameRequired: 'Iltimos, ismingizni kiriting.',
     errNeighborhoodRequired: 'Iltimos, mahalla yoki tumaningizni yozing.',
     errCommitmentRequired: "Iltimos, kamida 5 ta belgidan iborat va'da yozing.",
-    pledgeSavedPublic: "Rahmat! Ommaviy eko-va'dangiz yuqoriga qadaldi.",
+    pledgeSubmitting: 'Yuborilmoqda...',
+    pledgeSavedPublic: "Rahmat! Ommaviy eko-va'dangiz yuqoriga qadaldi va barchaga jonli ko'rsatilmoqda.",
     pledgeSavedPrivate: "Saqlandi! Shaxsiy va'dangiz faqat sizga ko'rinadi.",
+    pledgeSaveError: "Ommaviy va'dani yuborib bo'lmadi. Internet aloqasini tekshiring va qayta urinib ko'ring.",
+    pledgeOfflineMsg: "Jonli ulanish vaqtincha mavjud emas. Oflayn rejimda faqat saqlangan va'dalaringiz ko'rsatilmoqda.",
+    pledgeEmptyPublic: "Hozircha ommaviy va'dalar yo'q. Birinchi bo'lib o'z va'dangizni qoldiring!",
+    pledgeLoading: "Jonli va'dalar yuklanmoqda...",
     timeJustNow: 'Hozirgina',
     timeMinutesAgo: 'daqiqa oldin',
     timeHoursAgo: 'soat oldin',
@@ -377,15 +415,20 @@ const I18N = {
     visPrivateHint: 'Saved only for you — hidden from other visitors.',
     pledgeSubmit: 'Submit Eco-Pledge',
     recentPledgesTitle: 'Recent pledges',
-    storageNote: 'Saved in browser',
-    badgeMe: 'You',
+    storageNote: 'Live updates',
+    badgeMe: 'Me',
     badgePrivate: 'Private',
     publicFeedDivider: 'Recent public pledges',
     errNameRequired: 'Please enter your name.',
     errNeighborhoodRequired: 'Please enter your neighborhood or district.',
     errCommitmentRequired: 'Please write a pledge (at least 5 characters).',
-    pledgeSavedPublic: 'Thank you! Your public eco-pledge is pinned at the top.',
+    pledgeSubmitting: 'Saving...',
+    pledgeSavedPublic: 'Thank you! Your public eco-pledge is pinned at the top and live for everyone.',
     pledgeSavedPrivate: 'Saved! Your private pledge is visible only to you.',
+    pledgeSaveError: 'Could not save your public pledge. Please check your connection and try again.',
+    pledgeOfflineMsg: 'Live connection is temporarily unavailable. Showing your saved pledges offline.',
+    pledgeEmptyPublic: 'No public pledges yet. Be the first to share one!',
+    pledgeLoading: 'Loading live pledges...',
     timeJustNow: 'Just now',
     timeMinutesAgo: 'min ago',
     timeHoursAgo: 'hr ago',
@@ -630,15 +673,20 @@ const I18N = {
     visPrivateHint: 'Сохраняется только для вас — скрыто от других посетителей.',
     pledgeSubmit: 'Оставить эко-обещание',
     recentPledgesTitle: 'Последние обещания',
-    storageNote: 'Сохраняется в браузере',
+    storageNote: 'Обновляется в реальном времени',
     badgeMe: 'Я',
     badgePrivate: 'Личное',
     publicFeedDivider: 'Другие публичные обещания',
     errNameRequired: 'Пожалуйста, введите ваше имя.',
     errNeighborhoodRequired: 'Пожалуйста, укажите махаллю или район.',
     errCommitmentRequired: 'Пожалуйста, напишите обещание (минимум 5 символов).',
-    pledgeSavedPublic: 'Спасибо! Ваше публичное эко-обещание закреплено сверху.',
+    pledgeSubmitting: 'Сохранение...',
+    pledgeSavedPublic: 'Спасибо! Ваше публичное эко-обещание закреплено сверху и видно всем.',
     pledgeSavedPrivate: 'Сохранено! Ваше личное обещание видно только вам.',
+    pledgeSaveError: 'Не удалось отправить публичное обещание. Проверьте подключение и попробуйте снова.',
+    pledgeOfflineMsg: 'Онлайн-подключение временно недоступно. Показаны ваши сохранённые обещания.',
+    pledgeEmptyPublic: 'Пока нет публичных обещаний. Станьте первым!',
+    pledgeLoading: 'Загрузка обещаний...',
     timeJustNow: 'Только что',
     timeMinutesAgo: 'мин. назад',
     timeHoursAgo: 'ч. назад',
@@ -1467,6 +1515,60 @@ const storedLang = (() => {
 
 const storedMyIds = safeReadJSON(STORAGE_KEYS.myPledgeIds, []);
 const storedChallenge = safeReadJSON(STORAGE_KEYS.challenge, []);
+const myIdSet = new Set(Array.isArray(storedMyIds) ? storedMyIds : []);
+
+function normalizeTimestamp(ts) {
+  if (typeof ts === 'number' && !Number.isNaN(ts)) return ts;
+  if (ts && typeof ts.toMillis === 'function') return ts.toMillis();
+  if (ts && typeof ts.seconds === 'number') return ts.seconds * 1000;
+  return Date.now();
+}
+
+function normalizePledgeRecord(raw, idFallback) {
+  const id = raw && raw.id ? String(raw.id) : idFallback;
+  const text =
+    (raw && typeof raw.text === 'string' && raw.text.trim()) ||
+    (raw && typeof raw.commitmentText === 'string' && raw.commitmentText.trim()) ||
+    '';
+  return {
+    id,
+    name: raw && raw.name ? String(raw.name) : '',
+    neighborhood:
+      id === 'seed-3'
+        ? "Bog'ishamol"
+        : raw && raw.neighborhood
+          ? String(raw.neighborhood)
+          : '',
+    text,
+    commitmentText: text,
+    commitmentId: raw && raw.commitmentId ? raw.commitmentId : null,
+    category: raw && raw.category ? String(raw.category) : null,
+    visibility: raw && raw.visibility === 'private' ? 'private' : 'public',
+    createdAt: normalizeTimestamp(raw && raw.createdAt),
+  };
+}
+
+// Load dedicated local lists for the current user's private & own public pledges
+let loadedPrivatePledges = safeReadJSON(STORAGE_KEYS.myPrivatePledges, null);
+let loadedMyPublicPledges = safeReadJSON(STORAGE_KEYS.myPublicPledges, null);
+
+// Migrate any legacy user-created pledges from the old localStorage key once
+if (!Array.isArray(loadedPrivatePledges) || !Array.isArray(loadedMyPublicPledges)) {
+  const legacyAll = safeReadJSON(STORAGE_KEYS.pledges, []);
+  const legacyArr = Array.isArray(legacyAll) ? legacyAll : [];
+  if (!Array.isArray(loadedPrivatePledges)) {
+    loadedPrivatePledges = legacyArr
+      .filter((entry) => entry && entry.visibility === 'private' && myIdSet.has(entry.id))
+      .map((entry, idx) => normalizePledgeRecord(entry, `priv-legacy-${idx}`));
+    safeWriteJSON(STORAGE_KEYS.myPrivatePledges, loadedPrivatePledges);
+  }
+  if (!Array.isArray(loadedMyPublicPledges)) {
+    loadedMyPublicPledges = legacyArr
+      .filter((entry) => entry && entry.visibility !== 'private' && myIdSet.has(entry.id))
+      .map((entry, idx) => normalizePledgeRecord(entry, `pub-legacy-${idx}`));
+    safeWriteJSON(STORAGE_KEYS.myPublicPledges, loadedMyPublicPledges);
+  }
+}
 
 const state = {
   lang: storedLang,
@@ -1481,25 +1583,18 @@ const state = {
   quizScore: 0,
   quizAnsweredIndex: null,
   quizCompleted: false,
-  pledges: safeReadJSON(STORAGE_KEYS.pledges, INITIAL_PLEDGES),
-  myPledgeIds: new Set(Array.isArray(storedMyIds) ? storedMyIds : []),
+  myPrivatePledges: loadedPrivatePledges.map((entry, idx) =>
+    normalizePledgeRecord({ ...entry, visibility: 'private' }, `priv-${idx}`)
+  ),
+  myPublicPledges: loadedMyPublicPledges.map((entry, idx) =>
+    normalizePledgeRecord({ ...entry, visibility: 'public' }, `pub-${idx}`)
+  ),
+  livePublicFeed: [],
+  allPublicPledges: [],
+  firestoreStatus: 'loading', // 'loading' | 'live' | 'offline'
+  hasAllPublicSnapshot: false,
+  myPledgeIds: myIdSet,
 };
-
-if (!Array.isArray(state.pledges)) {
-  state.pledges = [...INITIAL_PLEDGES];
-} else {
-  // Normalize older stored records for compatibility
-  state.pledges = state.pledges.map((entry, idx) => ({
-    ...entry,
-    neighborhood:
-      entry.id === 'seed-3' ? "Bog'ishamol" : entry.neighborhood,
-    visibility: entry.visibility === 'private' ? 'private' : 'public',
-    createdAt:
-      typeof entry.createdAt === 'number'
-        ? entry.createdAt
-        : SEED_NOW - (idx + 1) * 60 * 60 * 1000,
-  }));
-}
 
 function t(key) {
   return I18N[state.lang][key] || I18N.uz[key] || key;
@@ -2060,10 +2155,8 @@ function createLockIcon() {
 }
 
 function formatRelativeTime(timestamp) {
-  if (typeof timestamp !== 'number' || Number.isNaN(timestamp)) {
-    return t('timeJustNow');
-  }
-  const diffSec = Math.max(0, Math.floor((Date.now() - timestamp) / 1000));
+  const millis = normalizeTimestamp(timestamp);
+  const diffSec = Math.max(0, Math.floor((Date.now() - millis) / 1000));
   if (diffSec < 60) return t('timeJustNow');
 
   const diffMin = Math.floor(diffSec / 60);
@@ -2078,6 +2171,9 @@ function formatRelativeTime(timestamp) {
 }
 
 function getCommitmentDisplayText(entry) {
+  if (entry.text && entry.text.trim()) {
+    return entry.text.trim();
+  }
   if (entry.commitmentText && entry.commitmentText.trim()) {
     return entry.commitmentText.trim();
   }
@@ -2088,6 +2184,46 @@ function getCommitmentDisplayText(entry) {
 
 function isUserPledge(entry) {
   return state.myPledgeIds.has(entry.id);
+}
+
+function getAllPublicCombined() {
+  const map = new Map();
+  if (state.hasAllPublicSnapshot) {
+    state.allPublicPledges.forEach((entry) => map.set(entry.id, entry));
+  } else {
+    state.livePublicFeed.forEach((entry) => map.set(entry.id, entry));
+  }
+  state.myPublicPledges.forEach((entry) => {
+    if (!map.has(entry.id)) {
+      map.set(entry.id, entry);
+    }
+  });
+  return Array.from(map.values());
+}
+
+function getMyPinnedPledges() {
+  const map = new Map();
+  // Prefer freshest Firestore timestamps when a user's own public pledge is in live snapshots
+  const liveById = new Map();
+  state.livePublicFeed.forEach((entry) => liveById.set(entry.id, entry));
+  state.allPublicPledges.forEach((entry) => liveById.set(entry.id, entry));
+
+  state.myPrivatePledges.forEach((entry) => map.set(entry.id, entry));
+  state.myPublicPledges.forEach((entry) => {
+    const liveVersion = liveById.get(entry.id);
+    map.set(entry.id, liveVersion ? { ...entry, ...liveVersion, id: entry.id } : entry);
+  });
+
+  // Also capture any Firestore public doc matching stored user IDs
+  liveById.forEach((entry, id) => {
+    if (state.myPledgeIds.has(id) && !map.has(id)) {
+      map.set(id, entry);
+    }
+  });
+
+  return Array.from(map.values()).sort(
+    (a, b) => normalizeTimestamp(b.createdAt) - normalizeTimestamp(a.createdAt)
+  );
 }
 
 function createPledgeListItem(entry, isMine) {
@@ -2122,27 +2258,33 @@ function createPledgeListItem(entry, isMine) {
   return li;
 }
 
+function updateLiveIndicator() {
+  const noteEl = document.getElementById('pledge-live-note');
+  if (!noteEl) return;
+  noteEl.textContent = t('storageNote');
+  noteEl.classList.toggle('is-live', state.firestoreStatus === 'live');
+}
+
 function renderPledges() {
   const countEl = document.getElementById('pledge-count');
   const heroCountEl = document.getElementById('hero-pledge-count');
   const listEl = document.getElementById('pledge-list');
   if (!listEl) return;
 
-  // Sort all pledges newest first
-  const sorted = [...state.pledges].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  updateLiveIndicator();
 
-  // Current user's own pledges (both public and private) pinned at top
-  const myPledges = sorted.filter((entry) => isUserPledge(entry));
+  // Current user's own pledges (both private from localStorage and own public) pinned at top
+  const myPledges = getMyPinnedPledges();
 
-  // Strictly public pledges excluding current user's already-pinned entries
-  const otherPublicPledges = sorted.filter(
-    (entry) => !isUserPledge(entry) && entry.visibility !== 'private'
-  );
+  // Live public pledges from Firestore, strictly excluding the user's own pinned IDs
+  const otherPublicPledges = [...state.livePublicFeed]
+    .filter((entry) => entry.visibility !== 'private' && !isUserPledge(entry))
+    .sort((a, b) => normalizeTimestamp(b.createdAt) - normalizeTimestamp(a.createdAt))
+    .slice(0, 5);
 
-  // Total count visible to this user (all public pledges + own private pledges)
-  const visibleTotal = sorted.filter(
-    (entry) => entry.visibility !== 'private' || isUserPledge(entry)
-  ).length;
+  // Total live count: all public pledges in Firestore + this user's private pledges
+  const totalPublic = getAllPublicCombined().length;
+  const visibleTotal = totalPublic + state.myPrivatePledges.length;
 
   if (countEl) countEl.textContent = String(visibleTotal);
   if (heroCountEl) heroCountEl.textContent = String(visibleTotal);
@@ -2157,17 +2299,112 @@ function renderPledges() {
     listEl.appendChild(el('li', 'pledge-feed-divider', t('publicFeedDivider')));
   }
 
-  // Always show strictly the 5 most recent public pledges below user's pinned items
-  otherPublicPledges.slice(0, 5).forEach((entry) => {
-    listEl.appendChild(createPledgeListItem(entry, false));
-  });
+  if (otherPublicPledges.length > 0) {
+    otherPublicPledges.forEach((entry) => {
+      listEl.appendChild(createPledgeListItem(entry, false));
+    });
+  } else if (state.firestoreStatus === 'loading') {
+    listEl.appendChild(el('li', 'pledge-feed-status', t('pledgeLoading')));
+  } else if (state.firestoreStatus === 'offline') {
+    listEl.appendChild(el('li', 'pledge-feed-status', t('pledgeOfflineMsg')));
+  } else if (myPledges.length === 0) {
+    listEl.appendChild(el('li', 'pledge-feed-status', t('pledgeEmptyPublic')));
+  }
 
-  // Keep doughnut chart synced live with pledges
+  // Keep doughnut chart synced live with Firestore data + own private pledges
   renderPledgesDoughnutChart();
 }
 
-function handlePledgeSubmit(event) {
+function subscribeToFirestorePledges() {
+  if (!firestoreDb) {
+    state.firestoreStatus = 'offline';
+    renderPledges();
+    return;
+  }
+
+  if (unsubscribePublicFeed) unsubscribePublicFeed();
+  if (unsubscribeAllPublic) unsubscribeAllPublic();
+
+  const attachFallbackFeed = () => {
+    unsubscribePublicFeed = firestoreDb
+      .collection('pledges')
+      .orderBy('createdAt', 'desc')
+      .limit(25)
+      .onSnapshot(
+        (snapshot) => {
+          const items = [];
+          snapshot.forEach((doc) => {
+            const data = doc.data();
+            if (data && data.visibility === 'public') {
+              items.push(normalizePledgeRecord({ id: doc.id, ...data }, doc.id));
+            }
+          });
+          state.livePublicFeed = items.slice(0, 5);
+          state.firestoreStatus = 'live';
+          renderPledges();
+        },
+        () => {
+          state.firestoreStatus = 'offline';
+          renderPledges();
+        }
+      );
+  };
+
+  // Primary real-time listener for latest 5 public pledges
+  unsubscribePublicFeed = firestoreDb
+    .collection('pledges')
+    .where('visibility', '==', 'public')
+    .orderBy('createdAt', 'desc')
+    .limit(5)
+    .onSnapshot(
+      (snapshot) => {
+        const items = [];
+        snapshot.forEach((doc) => {
+          items.push(normalizePledgeRecord({ id: doc.id, ...doc.data() }, doc.id));
+        });
+        state.livePublicFeed = items;
+        state.firestoreStatus = 'live';
+        renderPledges();
+      },
+      (err) => {
+        if (err && err.code === 'failed-precondition') {
+          // Composite index not yet created; gracefully listen ordered by createdAt and filter client-side
+          attachFallbackFeed();
+          return;
+        }
+        state.firestoreStatus = 'offline';
+        renderPledges();
+      }
+    );
+
+  // Lightweight live listener across all public pledges for accurate total counter & doughnut chart
+  unsubscribeAllPublic = firestoreDb
+    .collection('pledges')
+    .where('visibility', '==', 'public')
+    .onSnapshot(
+      (snapshot) => {
+        const items = [];
+        snapshot.forEach((doc) => {
+          items.push(normalizePledgeRecord({ id: doc.id, ...doc.data() }, doc.id));
+        });
+        state.allPublicPledges = items;
+        state.hasAllPublicSnapshot = true;
+        if (state.firestoreStatus !== 'live') {
+          state.firestoreStatus = 'live';
+        }
+        renderPledges();
+      },
+      () => {
+        // Keep current feed snapshot counts if query fails
+        renderPledges();
+      }
+    );
+}
+
+async function handlePledgeSubmit(event) {
   event.preventDefault();
+  const form = event.currentTarget;
+  const submitBtn = form ? form.querySelector('button[type="submit"]') : null;
   const nameInput = document.getElementById('pledge-name');
   const hoodInput = document.getElementById('pledge-neighborhood');
   const commitmentInput = document.getElementById('pledge-action');
@@ -2209,32 +2446,106 @@ function handlePledgeSubmit(event) {
   const matchedPreset = PLEDGE_OPTIONS.find((opt) =>
     SUPPORTED_LANGS.some((code) => opt[code] === commitmentText)
   );
-
-  const newId = `user-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
-  const newPledge = {
-    id: newId,
-    name: name.slice(0, 48),
-    neighborhood: neighborhood.slice(0, 60),
+  const safeName = name.slice(0, 48);
+  const safeNeighborhood = neighborhood.slice(0, 60);
+  const safeText = commitmentText.slice(0, 180);
+  const category = classifyPledgeCategory({
     commitmentId: matchedPreset ? matchedPreset.id : null,
-    commitmentText: commitmentText.slice(0, 180),
-    visibility,
-    createdAt: Date.now(),
-  };
+    text: safeText,
+  });
 
-  state.pledges = [newPledge, ...state.pledges];
-  state.myPledgeIds.add(newId);
+  // PRIVATE pledge: strictly localStorage only — NEVER send to Firestore
+  if (visibility === 'private') {
+    const newId = `private-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+    const privatePledge = normalizePledgeRecord(
+      {
+        id: newId,
+        name: safeName,
+        neighborhood: safeNeighborhood,
+        text: safeText,
+        commitmentId: matchedPreset ? matchedPreset.id : null,
+        category,
+        visibility: 'private',
+        createdAt: Date.now(),
+      },
+      newId
+    );
 
-  safeWriteJSON(STORAGE_KEYS.pledges, state.pledges);
-  safeWriteJSON(STORAGE_KEYS.myPledgeIds, Array.from(state.myPledgeIds));
-  renderPledges();
+    state.myPrivatePledges = [privatePledge, ...state.myPrivatePledges];
+    state.myPledgeIds.add(newId);
 
-  nameInput.value = '';
-  hoodInput.value = '';
-  commitmentInput.value = '';
-  syncSuggestionChipStates();
+    safeWriteJSON(STORAGE_KEYS.myPrivatePledges, state.myPrivatePledges);
+    safeWriteJSON(STORAGE_KEYS.myPledgeIds, Array.from(state.myPledgeIds));
+    renderPledges();
 
-  feedback.textContent =
-    visibility === 'private' ? t('pledgeSavedPrivate') : t('pledgeSavedPublic');
+    nameInput.value = '';
+    hoodInput.value = '';
+    commitmentInput.value = '';
+    syncSuggestionChipStates();
+    feedback.textContent = t('pledgeSavedPrivate');
+    return;
+  }
+
+  // PUBLIC pledge: save to Cloud Firestore and keep returned doc ID locally
+  if (!firestoreDb) {
+    feedback.textContent = t('pledgeSaveError');
+    return;
+  }
+
+  const origLabel = submitBtn ? submitBtn.textContent : '';
+  if (submitBtn) {
+    submitBtn.disabled = true;
+    submitBtn.textContent = t('pledgeSubmitting');
+  }
+
+  try {
+    const docRef = await firestoreDb.collection('pledges').add({
+      name: safeName,
+      neighborhood: safeNeighborhood,
+      text: safeText,
+      category,
+      visibility: 'public',
+      createdAt: window.firebase.firestore.FieldValue.serverTimestamp(),
+    });
+
+    const localCopy = normalizePledgeRecord(
+      {
+        id: docRef.id,
+        name: safeName,
+        neighborhood: safeNeighborhood,
+        text: safeText,
+        commitmentId: matchedPreset ? matchedPreset.id : null,
+        category,
+        visibility: 'public',
+        createdAt: Date.now(),
+      },
+      docRef.id
+    );
+
+    state.myPublicPledges = [
+      localCopy,
+      ...state.myPublicPledges.filter((item) => item.id !== docRef.id),
+    ];
+    state.myPledgeIds.add(docRef.id);
+
+    safeWriteJSON(STORAGE_KEYS.myPublicPledges, state.myPublicPledges);
+    safeWriteJSON(STORAGE_KEYS.myPledgeIds, Array.from(state.myPledgeIds));
+    renderPledges();
+
+    nameInput.value = '';
+    hoodInput.value = '';
+    commitmentInput.value = '';
+    syncSuggestionChipStates();
+    feedback.textContent = t('pledgeSavedPublic');
+  } catch (err) {
+    console.warn('Firestore pledge write failed:', err);
+    feedback.textContent = t('pledgeSaveError');
+  } finally {
+    if (submitBtn) {
+      submitBtn.disabled = false;
+      submitBtn.textContent = t('pledgeSubmit') || origLabel;
+    }
+  }
 }
 
 /* ===========================
@@ -3074,12 +3385,14 @@ let pledgesChartInstance = null;
 let habitsChartInstance = null;
 
 function classifyPledgeCategory(entry) {
+  const validCategories = ['water', 'plastic', 'green', 'transport', 'other'];
+  if (entry && validCategories.includes(entry.category)) return entry.category;
   if (entry.commitmentId === 'save-water') return 'water';
   if (entry.commitmentId === 'no-bag' || entry.commitmentId === 'recycle') return 'plastic';
   if (entry.commitmentId === 'plant-care') return 'green';
   if (entry.commitmentId === 'walk-more') return 'transport';
 
-  const txt = `${entry.commitmentText || ''}`.toLowerCase();
+  const txt = `${entry.text || entry.commitmentText || ''}`.toLowerCase();
   if (/suv|ariq|dush|jo'mrak|water|tap|shower|canal|вод|арык|душ|кран/.test(txt)) return 'water';
   if (/plastik|paket|sumka|chiqindi|qog'oz|plastic|bag|recycl|waste|bottle|пластик|пакет|сумк|отход|бумаг|бутыл|мусор/.test(txt)) return 'plastic';
   if (/daraxt|ko'chat|bog'|chinor|yashil|tree|plant|sapling|green|park|дерев|сажен|парк|зелен|зелён|сквер|чинар/.test(txt)) return 'green';
@@ -3089,8 +3402,8 @@ function classifyPledgeCategory(entry) {
 
 function getPledgeCategoryCounts() {
   const counts = { water: 0, plastic: 0, green: 0, transport: 0, other: 0 };
-  state.pledges.forEach((entry) => {
-    if (entry.visibility === 'private' && !isUserPledge(entry)) return;
+  const combined = [...getAllPublicCombined(), ...state.myPrivatePledges];
+  combined.forEach((entry) => {
     counts[classifyPledgeCategory(entry)] += 1;
   });
   return counts;
@@ -3422,8 +3735,10 @@ function init() {
     });
   }
 
+  firestoreDb = initFirebase();
   setupNavigation();
   applyTranslations();
+  subscribeToFirestorePledges();
   initEcoMap();
   initQrCode();
 
